@@ -16,49 +16,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: template_database
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd="pg_isready -U postgres -d template_database"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=10
-    env:
-      NODE_ENV: test
-      PORT: 0
-      APP_URL: http://localhost:3000
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/template_database?schema=public
-      JWT_ACCESS_SECRET_KEY: test-access-secret
-      JWT_ACCESS_SECRET_KEY_EXPIRES_IN: 900
-      JWT_REFRESH_SECRET_KEY: test-refresh-secret
-      JWT_REFRESH_SECRET_KEY_EXPIRES_IN: 604800
-      COOKIE_SECRET: test-cookie-secret
-    steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm prisma:generate
-      - run: pnpm prisma:deploy
-      - run: pnpm test
-
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
+      CI: true
       NODE_ENV: test
       PORT: 0
       APP_URL: http://localhost:3000
