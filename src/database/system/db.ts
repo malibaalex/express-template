@@ -1,8 +1,6 @@
-import { Utils } from "@/core/utils/index.js";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client.js";
-
-const { env } = Utils;
+import { env } from "@/core/utils/utils-env.js";
 
 const adapter = new PrismaPg({ connectionString: env.DATABASE_URL });
 
