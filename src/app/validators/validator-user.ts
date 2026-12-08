@@ -36,6 +36,8 @@ export type UpdateUserInput = z.infer<typeof userSchemas.update>;
 export const userRules = {
   create: [{ source: "body", schema: userSchemas.create }],
 
+  signin: [{ source: "body", schema: userSchemas.signin }],
+
   update: [
     { source: "params", schema: idSchemas.params },
     { source: "body", schema: userSchemas.update },

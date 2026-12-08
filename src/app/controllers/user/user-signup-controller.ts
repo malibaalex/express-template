@@ -7,12 +7,6 @@ class SignUpUserController extends UserBaseController {
   protected async module(req: Request, res: Response): Promise<Response> {
     const { email, fullName, password } = req.body as CreateUserInput;
 
-    const existing = await this.UserService.FindByEmail.call({ email });
-
-    if (existing) {
-      return this.respond(res, "CONFLICT");
-    }
-
     const user = await this.UserService.Create.call({
       email,
       fullName,
