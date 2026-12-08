@@ -9,7 +9,7 @@ export type RefreshTokenWithUser = Prisma.RefreshTokenGetPayload<{
 }>;
 
 export type AccessTokenData = {
-  userId: string;
+  sub: string;
   email: string;
   fullName: string;
   status: UserStatus;
@@ -24,7 +24,7 @@ export type JwtPayload = {
 export type AccessPayload = Omit<JwtPayload, "iat" | "exp">;
 
 export type RefreshPayload = {
-  userId: string;
+  sub: string;
 };
 
 export type VerifiedRefreshPayload = RefreshPayload & {
