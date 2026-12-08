@@ -7,7 +7,7 @@ import { userRules } from "@/app/validators/validator-user.js";
 import UserControllers from "../controllers/user/index.js";
 
 // Refresh/logout must live under /api/auth: the refresh cookie is scoped to that path
-const AUTH_PATH = "/api/auth";
+const AUTH_PATH = "/auth";
 
 const signUpLimit = RateLimit.create({ limit: 5, minutes: 15 });
 const loginLimit = RateLimit.create({ limit: 5, minutes: 15 });
@@ -16,7 +16,7 @@ const refreshLimit = RateLimit.create({ limit: 20, minutes: 5 });
 const UserRoutes = [
   new BaseRoute(AUTH_PATH, {
     method: "post",
-    route: "/sign-up",
+    route: "/signup",
     middlewares: [
       signUpLimit.middleware,
       Validator.use(...userRules.create),
@@ -27,7 +27,7 @@ const UserRoutes = [
 
   new BaseRoute(AUTH_PATH, {
     method: "post",
-    route: "/signIn",
+    route: "/signin",
     middlewares: [loginLimit.middleware, Validator.use(...userRules.signin)],
     controller: UserControllers.SignIn,
   }),
@@ -41,7 +41,7 @@ const UserRoutes = [
 
   new BaseRoute(AUTH_PATH, {
     method: "post",
-    route: "/logout",
+    route: "/signout",
     controller: UserControllers.SignOut,
   }),
 

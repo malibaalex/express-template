@@ -9,8 +9,11 @@
   },
   "scripts": {
     "dev": "nodemon",
-    "build": "pnpm prisma:generate && tsc -p tsconfig.json --exclude \"**/*.test.ts\" --exclude \"**/*.spec.ts\" && tsc-alias -p tsconfig.json && node -e \"require('fs').cpSync('public', 'dist/public', { recursive: true })\"",
+    "build": "pnpm prisma:generate && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "start": "node dist/server.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -30,16 +33,19 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^24.0.0",
+    "@types/supertest": "^7.2.1",
     "eslint": "^10.2.0",
     "eslint-config-prettier": "^10.1.8",
     "nodemon": "^3.1.14",
     "pino-pretty": "^13.2.0",
     "prettier": "^3.8.1",
     "prisma": "^7",
+    "supertest": "^7.3.2",
     "tsc-alias": "^1.8.10",
     "tsx": "^4.21.0",
     "typescript": "^6.0.2",
-    "typescript-eslint": "^8.58.0"
+    "typescript-eslint": "^8.58.0",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7",

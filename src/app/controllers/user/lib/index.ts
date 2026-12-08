@@ -7,6 +7,10 @@ import UserMapper from "@/app/mappers/mapper-user.js";
 import TokenUtils from "./utils-token.js";
 import { PasswordUtil } from "./utils-password.js";
 
+export const Token = new TokenUtils(env);
+export const Password = new PasswordUtil();
+export const Cookie = new CookieUtils(env);
+
 /**
  * Shared dependencies for every user/auth controller.
  * Extend this instead of importing services and helpers one by one.
@@ -19,9 +23,9 @@ abstract class UserBaseController extends BaseController {
   protected readonly RefreshTokenService = RefreshToken;
 
   // helpers
-  protected readonly Cookie = new CookieUtils(env);
-  protected readonly Token = new TokenUtils(env);
-  protected readonly Password = new PasswordUtil();
+  protected readonly Cookie = Cookie;
+  protected readonly Token = Token;
+  protected readonly Password = Password;
 
   // mapper
   protected readonly Mapper = new UserMapper();

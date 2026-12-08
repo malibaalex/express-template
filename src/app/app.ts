@@ -33,7 +33,6 @@ class App extends Base {
   }
 
   private initMiddlewares(): void {
-    this.app.use("/app", express.static(path.join(process.cwd(), "public")));
     this.app.use(express.json());
     this.app.use(express.urlencoded({ extended: true }));
 

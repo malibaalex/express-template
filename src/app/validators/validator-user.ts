@@ -1,4 +1,4 @@
-import { email, z } from "zod";
+import { z } from "zod";
 
 import type { Rule } from "@/core/base/base-validator.js";
 
