@@ -83,7 +83,7 @@ In production the app refuses to start while a secret still starts with `change-
 ```yaml
 services:
   postgres: # your dev database
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     container_name: dev_postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -95,7 +95,7 @@ services:
       - pgdata:/var/lib/postgresql/data # keeps your data between restarts
 
   postgres-test: # used only by the tests
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     container_name: test_postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
