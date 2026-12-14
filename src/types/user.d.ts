@@ -15,19 +15,19 @@ export type AccessTokenData = {
   status: UserStatus;
 };
 
-export type JwtPayload = {
-  payload: AccessTokenData;
+export type AccessPayload = AccessTokenData;
+
+export type JwtPayload = AccessTokenData & {
   iat: number;
   exp: number;
 };
-
-export type AccessPayload = Omit<JwtPayload, "iat" | "exp">;
 
 export type RefreshPayload = {
   sub: string;
 };
 
 export type VerifiedRefreshPayload = RefreshPayload & {
+  jti?: string;
   iat: number;
   exp: number;
 };

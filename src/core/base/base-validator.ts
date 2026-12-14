@@ -1,8 +1,7 @@
-import type { Request, RequestHandler } from "express";
 import { z } from "zod";
-
-import Base from "./base.js";
-import logger from "../utils/utils-logger.js";
+import Base from "@/core/base/base.js";
+import type { Request, RequestHandler } from "express";
+import { logger } from "@/core/utils/index.js";
 
 export type Rule =
   | { source: "body"; schema: z.ZodType }
