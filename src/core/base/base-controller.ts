@@ -1,7 +1,6 @@
+import Base from "@/core/base/base.js";
 import { Request, Response, NextFunction } from "express";
-
-import Base from "./base.js";
-import logger from "../utils/utils-logger.js";
+import { logger } from "@/core/utils/index.js";
 
 abstract class BaseController extends Base {
   protected abstract module(

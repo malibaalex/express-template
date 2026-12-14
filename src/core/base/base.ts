@@ -1,8 +1,11 @@
 import { Request, Response } from "express";
-import { HTTP_MSG, HTTP_STATUS, ResponseKey } from "../utils/utils-constant.js";
-import logger from "../utils/utils-logger.js";
-import { env } from "../utils/utils-env.js";
-import port from "../utils/utils-port.js";
+import {
+  env,
+  HTTP_MSG,
+  HTTP_STATUS,
+  logger,
+  ResponseKey,
+} from "@/core/utils/index.js";
 
 class Base {
   protected respond(
@@ -23,18 +26,16 @@ class Base {
 
   protected listening(port: number | boolean): string {
     const message = `App listening on port ${port}`;
-
-    if (env.NODE_ENV === "development") {
+    if (env.NODE_ENV !== "test") {
       logger.info(message);
     }
-
     return message;
   }
 
   protected welcome(_req: Request, res: Response): Response {
     return this.respond(res, "SUCCESS", {
       message: HTTP_MSG.WELCOME,
-      data: { port },
+      data: { status: "ok" },
     });
   }
 }
