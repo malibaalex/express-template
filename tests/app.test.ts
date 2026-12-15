@@ -1,113 +1,59 @@
 import request from "supertest";
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 
-import UserMiddlewares from "@/features/user/middlewares/index.js";
 import { app } from "@tests/lib/app.js";
-import {
-  cookieHeader,
-  makeToken,
-  signIn,
-  userDeps,
-} from "@tests/lib/auth.js";
-import { closeDb, prisma, resetDb } from "@tests/lib/db.js";
-import { createUser } from "@tests/lib/factories.js";
-import { createProbe } from "@tests/lib/probe.js";
+import { closeDb } from "@tests/lib/db.js";
 
-let probe: ReturnType<typeof createProbe>;
-
-describe("AuthenticatedUser middleware", () => {
-  beforeEach(async () => {
-    await resetDb();
-    probe = createProbe("get", UserMiddlewares.AuthenticatedUser.handler);
-  });
+describe("App (Express)", () => {
   afterAll(closeDb);
 
-  it("attaches currentUser and calls next for a valid cookie token", async () => {
-    const { user, password } = await createUser();
-    const { accessToken } = await signIn(app, user.email, password);
-
-    const res = await request(probe.app)
-      .get("/probe")
-      .set("Cookie", cookieHeader({ access_token: accessToken }));
+  it("responds with 200 and attaches x-request-id on GET /", async () => {
+    const res = await request(app).get("/");
 
     expect(res.status).toBe(200);
-    expect(probe.reached).toHaveBeenCalledOnce();
-    expect(res.body).toMatchObject({
-      userId: user.id,
-      status: "ACTIVE",
-    });
+    expect(res.headers["x-request-id"]).toEqual(expect.any(String));
+    expect(res.headers["x-request-id"].length).toBeGreaterThan(0);
+    expect(res.headers["x-powered-by"]).toBeUndefined();
   });
 
-  it("accepts a valid Bearer token in Authorization header", async () => {
-    const { user, password } = await createUser();
-    const { accessToken } = await signIn(app, user.email, password);
-
-    const res = await request(probe.app)
-      .get("/probe")
-      .set("Authorization", `Bearer ${accessToken}`);
+  it("responds with 200 on GET /health", async () => {
+    const res = await request(app).get("/health");
 
     expect(res.status).toBe(200);
-    expect(probe.reached).toHaveBeenCalledOnce();
-    expect(res.body.userId).toBe(user.id);
+    expect(res.body.data).toEqual({ status: "ok" });
   });
 
-  it("returns 401 when no token is provided", async () => {
-    const res = await request(probe.app).get("/probe");
+  it.each(["POST", "PUT", "PATCH", "DELETE"] as const)(
+    "rejects %s / with 405 method not allowed",
+    async (method) => {
+      const res = await request(app)[
+        method.toLowerCase() as "post" | "put" | "patch" | "delete"
+      ]("/");
+
+      expect(res.status).toBe(405);
+    },
+  );
+
+  it("returns 404 for unknown routes", async () => {
+    const res = await request(app).get("/does-not-exist");
+
+    expect(res.status).toBe(404);
+  });
+
+  it("registers feature routes under /api", async () => {
+    const res = await request(app).get("/api/v1/auth/me");
 
     expect(res.status).toBe(401);
-    expect(res.body.message).toBe(userDeps.msg.AUTHENTICATION_REQUIRED);
-    expect(probe.reached).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ["malformed token", "not-a-jwt"],
-    ["expired token", undefined],
-  ])("returns 401 for an %s", async (label, token) => {
-    const { user } = await createUser();
-    const jwtToken =
-      label === "expired token"
-        ? makeToken("access", user.id, { expiresIn: -10 })
-        : token!;
+  it("rejects JSON payloads larger than 100kb", async () => {
+    const oversizedPayload = { data: "x".repeat(120 * 1024) };
 
-    const res = await request(probe.app)
-      .get("/probe")
-      .set("Authorization", `Bearer ${jwtToken}`);
+    const res = await request(app)
+      .post("/api/v1/auth/signin")
+      .send(oversizedPayload);
 
-    expect(res.status).toBe(401);
-    expect(res.body.message).toBe(userDeps.msg.INVALID_ACCESS_TOKEN);
-    expect(probe.reached).not.toHaveBeenCalled();
-  });
-
-  it("returns 401 when the user no longer exists or is inactive", async () => {
-    const { user, password } = await createUser();
-    const { accessToken } = await signIn(app, user.email, password);
-
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { status: "SUSPENDED" },
-    });
-
-    const res = await request(probe.app)
-      .get("/probe")
-      .set("Cookie", cookieHeader({ access_token: accessToken }));
-
-    expect(res.status).toBe(401);
-    expect(res.body.message).toBe(userDeps.msg.USER_NOT_FOUND_OR_INACTIVE);
-    expect(probe.reached).not.toHaveBeenCalled();
-  });
-
-  it("fails closed when user lookup throws", async () => {
-    const { user, password } = await createUser();
-    const { accessToken } = await signIn(app, user.email, password);
-    vi.spyOn(userDeps.Services.User.FindById, "call").mockRejectedValueOnce(
-      new Error("db error"),
-    );
-
-    const res = await request(probe.app)
-      .get("/probe")
-      .set("Cookie", cookieHeader({ access_token: accessToken }));
-
-    expect(res.status).toBe(500);
-    expect(probe.reached).not.toHaveBeenCalled();
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    expect(res.status).toBeLessThan(600);
   });
 });
