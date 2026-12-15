@@ -1,50 +1,29 @@
 import { env } from "@/core/utils/utils-env.js";
-import { Request, Response, CookieOptions } from "express";
+import { Response, CookieOptions } from "express";
 
-interface ExtendedCookieOptions extends CookieOptions {
-  signed?: boolean;
+export interface CookieUtilsOptions {
+  accessPath?: string;
+  refreshPath?: string;
 }
 
 class CookieUtils {
   private readonly accessOptions: CookieOptions;
   private readonly refreshOptions: CookieOptions;
-  private readonly stateOptions: ExtendedCookieOptions;
 
-  constructor() {
+  constructor(options?: CookieUtilsOptions) {
     const base: CookieOptions = {
       httpOnly: true,
       secure: env.NODE_ENV === "production",
       sameSite: "strict",
     };
-    this.accessOptions = { ...base, path: "/api" };
-    this.refreshOptions = { ...base, path: "/api/v1/auth" };
-    // lax: must survive the cross-site redirect back from Google
-    this.stateOptions = {
+    this.accessOptions = {
       ...base,
-      sameSite: "lax",
-      path: "/api/auth",
-      signed: true,
+      path: options?.accessPath ?? "/api",
     };
-  }
-
-  /** Sets the short-lived signed OAuth state cookie (10 minutes). */
-  setStateCookie(res: Response, state: string): void {
-    res.cookie("oauth_state", state, {
-      ...this.stateOptions,
-      maxAge: 10 * 60 * 1000,
-    });
-  }
-
-  /** Reads the signed OAuth state cookie, or null if missing or tampered with. */
-  readStateCookie(req: Request): string | null {
-    const value = (req.signedCookies as Record<string, unknown> | undefined)
-      ?.oauth_state;
-    return typeof value === "string" ? value : null;
-  }
-
-  /** Clears the OAuth state cookie. */
-  clearStateCookie(res: Response): void {
-    res.clearCookie("oauth_state", this.stateOptions);
+    this.refreshOptions = {
+      ...base,
+      path: options?.refreshPath ?? "/api/v1/auth",
+    };
   }
 
   /**
