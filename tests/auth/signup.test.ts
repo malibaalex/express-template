@@ -66,7 +66,7 @@ describe(`POST ${ROUTES.signUp}`, () => {
 
     expect(refresh).toMatch(/HttpOnly/i);
     expect(refresh).toMatch(/SameSite=Strict/i);
-    expect(refresh).toMatch(/Path=\/api\/auth(;|$)/);
+    expect(refresh).toMatch(/Path=\/api\/v1\/auth(;|$)/);
     expect(refresh).toContain(
       `Max-Age=${userDeps.env.JWT_REFRESH_SECRET_KEY_EXPIRES_IN}`,
     );

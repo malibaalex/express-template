@@ -17,7 +17,7 @@ class CookieUtils {
       sameSite: "strict",
     };
     this.accessOptions = { ...base, path: "/api" };
-    this.refreshOptions = { ...base, path: "/api/auth" };
+    this.refreshOptions = { ...base, path: "/api/v1/auth" };
     // lax: must survive the cross-site redirect back from Google
     this.stateOptions = {
       ...base,

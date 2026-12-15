@@ -6,13 +6,13 @@ import UserMiddlewares from "@/features/user/middlewares/index.js";
 import { userRules } from "@/features/user/validators/user-validators-v1.js";
 
 // Refresh/logout must live under /api/auth: the refresh cookie is scoped to that path
-const AUTH_PATH = "/auth";
+const AUTH_PATH = "/v1/auth";
 
 const signUpLimit = RateLimit.create({ limit: 5, minutes: 15 });
 const loginLimit = RateLimit.create({ limit: 5, minutes: 15 });
 const refreshLimit = RateLimit.create({ limit: 20, minutes: 5 });
 
-const UserRoutes = [
+const UserRoutesV1 = [
   new BaseRoute(AUTH_PATH, {
     method: "post",
     route: "/signup",
@@ -52,4 +52,4 @@ const UserRoutes = [
   }),
 ];
 
-export default UserRoutes;
+export default UserRoutesV1;
